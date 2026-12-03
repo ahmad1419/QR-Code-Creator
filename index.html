@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مولّد رموز QR</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1d1f23;
+      --muted: #6b7280;
+      --border: #e2e4e9;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111317;
+        --card: #1b1e24;
+        --text: #eceef2;
+        --muted: #9aa1ad;
+        --border: #2c3038;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    main {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+    @media (max-width: 700px) {
+      main { grid-template-columns: 1fr; padding: 20px; }
+    }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    p.sub { margin: 0 0 24px; color: var(--muted); }
+    label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: 0.95rem; }
+    textarea, select, input[type="range"] { width: 100%; }
+    textarea, select {
+      font: inherit;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    textarea { min-height: 110px; resize: vertical; direction: auto; }
+    .row { display: flex; gap: 16px; }
+    .row > div { flex: 1; }
+    input[type="color"] {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      padding: 4px;
+      cursor: pointer;
+    }
+    .preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .empty { color: var(--muted); text-align: center; }
+    button {
+      font: inherit;
+      font-weight: 600;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 20px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      width: 100%;
+      max-width: 320px;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hint { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>مولّد رموز QR</h1>
+      <p class="sub">اكتب رابطاً أو نصاً، وسيظهر الرمز فوراً.</p>
+
+      <label for="text">النص أو الرابط</label>
+      <textarea id="text" placeholder="https://example.com"></textarea>
+
+      <label for="size">الحجم: <span id="sizeVal">512</span> بكسل</label>
+      <input type="range" id="size" min="128" max="1024" step="32" value="512">
+
+      <div class="row">
+        <div>
+          <label for="fg">لون الرمز</label>
+          <input type="color" id="fg" value="#000000">
+        </div>
+        <div>
+          <label for="bg">لون الخلفية</label>
+          <input type="color" id="bg" value="#ffffff">
+        </div>
+      </div>
+
+      <label for="ec">مستوى تصحيح الأخطاء</label>
+      <select id="ec">
+        <option value="L">منخفض (7%)</option>
+        <option value="M" selected>متوسط (15%)</option>
+        <option value="Q">عالٍ (25%)</option>
+        <option value="H">أعلى (30%)</option>
+      </select>
+    </section>
+
+    <section class="preview">
+      <canvas id="canvas" hidden></canvas>
+      <div id="empty" class="empty">سيظهر الرمز هنا</div>
+      <div id="error" class="empty" hidden></div>
+      <button id="download" disabled>تنزيل PNG</button>
+      <span class="hint">اترك تبايناً واضحاً بين اللونين ليسهل مسح الرمز.</span>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const textEl = $("text"), sizeEl = $("size"), fgEl = $("fg"), bgEl = $("bg"), ecEl = $("ec");
+    const canvas = $("canvas"), emptyEl = $("empty"), errorEl = $("error"), downloadBtn = $("download");
+
+    if (typeof qrcode === "undefined") {
+      emptyEl.textContent = "تعذّر تحميل مكتبة QR. تأكد من اتصالك بالإنترنت ثم أعد تحميل الصفحة.";
+      throw new Error("qrcode-generator failed to load");
+    }
+
+    // ترميز UTF-8 لدعم العربية
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+
+    function render() {
+      const text = textEl.value.trim();
+      const size = parseInt(sizeEl.value, 10);
+      $("sizeVal").textContent = size;
+      errorEl.hidden = true;
+
+      if (!text) {
+        canvas.hidden = true;
+        emptyEl.hidden = false;
+        downloadBtn.disabled = true;
+        return;
+      }
+
+      let qr;
+      try {
+        qr = qrcode(0, ecEl.value);
+        qr.addData(text, "Byte");
+        qr.make();
+      } catch (e) {
+        canvas.hidden = true;
+        emptyEl.hidden = true;
+        errorEl.hidden = false;
+        errorEl.textContent = "النص طويل جداً. قلّل طوله أو خفّض مستوى تصحيح الأخطاء.";
+        downloadBtn.disabled = true;
+        return;
+      }
+
+      const count = qr.getModuleCount();
+      const margin = 4; // هامش قياسي بعرض 4 وحدات
+      const total = count + margin * 2;
+      const cell = Math.max(1, Math.floor(size / total));
+      const dim = cell * total;
+
+      canvas.width = dim;
+      canvas.height = dim;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = bgEl.value;
+      ctx.fillRect(0, 0, dim, dim);
+      ctx.fillStyle = fgEl.value;
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
+          }
+        }
+      }
+
+      canvas.hidden = false;
+      emptyEl.hidden = true;
+      downloadBtn.disabled = false;
+    }
+
+    downloadBtn.addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.download = "qr-code.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+
+    [textEl, sizeEl, fgEl, bgEl, ecEl].forEach((el) => el.addEventListener("input", render));
+    render();
+  </script>
+</body>
+</html>
