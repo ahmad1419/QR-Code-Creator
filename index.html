@@ -13,9 +13,11 @@
     :root {
       --bg: #0a0b10;
       --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
       --text: #f4f1e8;
       --muted: #9b9789;
       --gold: #d4a947;
+      --gold-light: #f6dd8c;
       --gold-grad: linear-gradient(135deg, #f6dd8c, #d4a947 55%, #a8782a);
     }
     * { box-sizing: border-box; }
@@ -28,10 +30,10 @@
         radial-gradient(600px 400px at 85% -10%, rgba(212, 169, 71, 0.2), transparent 70%),
         radial-gradient(600px 400px at 0% 110%, rgba(120, 90, 200, 0.14), transparent 70%),
         var(--bg);
+      background-attachment: fixed;
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 32px 20px;
+      padding: 48px 20px;
     }
     main {
       width: 100%;
@@ -39,34 +41,30 @@
       text-align: center;
       animation: rise .6s ease both;
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 2.4rem;
-      font-weight: 800;
-    }
+    h1 { margin: 0 0 8px; font-size: 2.4rem; font-weight: 800; }
     h1 span {
       background: var(--gold-grad);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
-    p { margin: 0 0 28px; color: var(--muted); font-size: 1.05rem; }
+    p.sub { margin: 0 0 28px; color: var(--muted); font-size: 1.05rem; }
 
-    input {
+    input[type="text"], select {
       width: 100%;
       font: inherit;
-      font-size: 1.05rem;
       color: var(--text);
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 15px 18px;
       outline: none;
-      text-align: center;
       transition: border-color .2s, box-shadow .2s;
     }
+    #text { font-size: 1.05rem; padding: 15px 18px; text-align: center; }
     input::placeholder { color: #66625a; }
-    input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(212, 169, 71, 0.15); }
+    input:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(212, 169, 71, 0.15); }
+    select { padding: 11px 14px; }
+    select option { background: #15161c; }
 
     .frame {
       margin: 24px auto;
@@ -89,9 +87,9 @@
       color: var(--muted);
       padding: 20px;
     }
-    canvas { width: 100%; height: auto; border-radius: 12px; }
+    canvas { width: 100%; height: auto; }
 
-    button {
+    .download {
       width: 100%;
       max-width: 320px;
       font: inherit;
@@ -106,8 +104,115 @@
       box-shadow: 0 10px 30px -10px rgba(212, 169, 71, 0.7);
       transition: transform .15s, opacity .2s;
     }
-    button:active { transform: scale(0.98); }
-    button:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
+    .download:active { transform: scale(0.98); }
+    .download:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
+
+    /* لوحة التخصيص */
+    details {
+      margin-top: 24px;
+      text-align: right;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--gold-light);
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "▾"; transition: transform .2s; color: var(--muted); }
+    details[open] summary::after { transform: rotate(180deg); }
+    .panel { padding: 0 20px 20px; }
+
+    .label { display: block; font-size: 0.9rem; font-weight: 500; color: var(--muted); margin: 18px 0 8px; }
+    .label:first-child { margin-top: 0; }
+
+    .styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .style-btn {
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all .2s;
+    }
+    .style-btn svg { width: 24px; height: 24px; }
+    .style-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .style-btn.active { color: var(--gold-light); border-color: var(--gold); background: rgba(212, 169, 71, 0.08); }
+
+    .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+    .swatch {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      outline: 2px solid var(--border);
+      outline-offset: 2px;
+      transition: transform .15s, outline-color .2s;
+    }
+    .swatch:hover { transform: scale(1.08); }
+    .swatch.active { outline-color: var(--gold-light); }
+
+    .colors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .color-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .color-field input {
+      width: 28px; height: 28px;
+      border: 0; padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .file-row { display: flex; gap: 8px; }
+    .file-btn, .clear-btn {
+      font: inherit;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .file-btn {
+      flex: 1;
+      border: 1px dashed var(--border-strong);
+      padding: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-btn:hover { color: var(--gold-light); border-color: var(--gold); }
+    .clear-btn { border: 1px solid var(--border); padding: 0 14px; }
+    .clear-btn:hover { color: #ff8f8f; }
+
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .range-label { display: flex; justify-content: space-between; }
+    .range-label b { color: var(--gold-light); font-weight: 500; direction: ltr; }
+
+    .warn { color: #f0b86e; font-size: 0.85rem; margin: 10px 0 0; }
 
     @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   </style>
@@ -115,7 +220,7 @@
 <body>
   <main>
     <h1>مولّد رموز <span>QR</span></h1>
-    <p>اكتب رابطاً أو نصاً، ونزّل الرمز.</p>
+    <p class="sub">اكتب رابطاً أو نصاً، ونزّل الرمز.</p>
 
     <input id="text" type="text" placeholder="https://example.com" autofocus>
 
@@ -126,73 +231,256 @@
       </div>
     </div>
 
-    <button id="download" disabled>تنزيل الصورة</button>
+    <button class="download" id="download" disabled>تنزيل الصورة</button>
+
+    <details>
+      <summary>تخصيص الرمز</summary>
+      <div class="panel">
+        <span class="label">الشكل</span>
+        <div class="styles">
+          <button class="style-btn active" data-style="square">
+            <svg viewBox="0 0 30 30" fill="currentColor"><rect x="2" y="2" width="12" height="12"/><rect x="16" y="2" width="12" height="12"/><rect x="2" y="16" width="12" height="12"/></svg>
+            كلاسيكي
+          </button>
+          <button class="style-btn" data-style="rounded">
+            <svg viewBox="0 0 30 30" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="4"/><rect x="16" y="2" width="12" height="12" rx="4"/><rect x="2" y="16" width="12" height="12" rx="4"/></svg>
+            ناعم
+          </button>
+          <button class="style-btn" data-style="dots">
+            <svg viewBox="0 0 30 30" fill="currentColor"><circle cx="8" cy="8" r="6"/><circle cx="22" cy="8" r="6"/><circle cx="8" cy="22" r="6"/></svg>
+            نقاط
+          </button>
+        </div>
+
+        <span class="label">الألوان</span>
+        <div class="swatches" id="swatches"></div>
+        <div class="colors">
+          <label class="color-field"><input type="color" id="fg1" value="#000000"><input type="color" id="fg2" value="#000000">الرمز</label>
+          <label class="color-field"><input type="color" id="bg" value="#ffffff">الخلفية</label>
+        </div>
+
+        <span class="label">شعار في المنتصف</span>
+        <div class="file-row">
+          <button class="file-btn" id="logoBtn" type="button">اختر صورة</button>
+          <button class="clear-btn" id="logoClear" type="button" hidden title="إزالة الشعار">✕</button>
+        </div>
+        <input type="file" id="logoInput" accept="image/*" hidden>
+
+        <span class="label">مستوى تصحيح الأخطاء</span>
+        <select id="ec">
+          <option value="L">منخفض (7%)</option>
+          <option value="M" selected>متوسط (15%)</option>
+          <option value="Q">عالٍ (25%)</option>
+          <option value="H">أعلى (30%)، الأفضل مع الشعار</option>
+        </select>
+
+        <span class="label range-label">دقة الصورة <b id="sizeVal">1024 px</b></span>
+        <input type="range" id="size" min="256" max="2048" step="128" value="1024">
+
+        <p class="warn" id="warn" hidden></p>
+      </div>
+    </details>
   </main>
 
   <script>
-    const textEl = document.getElementById("text");
-    const canvas = document.getElementById("canvas");
-    const emptyEl = document.getElementById("empty");
-    const downloadBtn = document.getElementById("download");
+    const $ = (id) => document.getElementById(id);
+    const canvas = $("canvas");
+    const ctx = canvas.getContext("2d");
+    const state = { style: "square", logo: null };
+
+    const PRESETS = [
+      { name: "كلاسيكي", fg1: "#000000", fg2: "#000000", bg: "#ffffff" },
+      { name: "ذهبي", fg1: "#7a5212", fg2: "#b8862e", bg: "#fffaf0" },
+      { name: "ملكي", fg1: "#3b1d8f", fg2: "#b14fd6", bg: "#ffffff" },
+      { name: "زمردي", fg1: "#0b5d4b", fg2: "#1fae86", bg: "#ffffff" },
+      { name: "محيط", fg1: "#0b3d91", fg2: "#18a0d8", bg: "#ffffff" },
+      { name: "غروب", fg1: "#c2185b", fg2: "#f57c00", bg: "#fffaf3" },
+      { name: "عنابي", fg1: "#5a0f1e", fg2: "#9e2a3f", bg: "#fbf6ef" },
+    ];
 
     if (typeof qrcode === "undefined") {
-      emptyEl.textContent = "تعذّر التحميل. تأكد من اتصالك بالإنترنت ثم حدّث الصفحة.";
+      $("empty").textContent = "تعذّر التحميل. تأكد من اتصالك بالإنترنت ثم حدّث الصفحة.";
       throw new Error("qrcode-generator failed to load");
     }
     qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"]; // دعم العربية
 
+    // الألوان الجاهزة
+    PRESETS.forEach((p, i) => {
+      const b = document.createElement("button");
+      b.className = "swatch" + (i === 0 ? " active" : "");
+      b.title = p.name;
+      b.style.background = `linear-gradient(135deg, ${p.fg1}, ${p.fg2} 50%, ${p.bg} 50%)`;
+      b.addEventListener("click", () => {
+        $("fg1").value = p.fg1;
+        $("fg2").value = p.fg2;
+        $("bg").value = p.bg;
+        document.querySelectorAll(".swatch").forEach((s) => s.classList.toggle("active", s === b));
+        render();
+      });
+      $("swatches").appendChild(b);
+    });
+    ["fg1", "fg2", "bg"].forEach((id) =>
+      $(id).addEventListener("input", () =>
+        document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"))
+      )
+    );
+
+    // الأشكال
+    document.querySelectorAll(".style-btn").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        state.style = btn.dataset.style;
+        document.querySelectorAll(".style-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        render();
+      })
+    );
+
+    function roundRectPath(x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // عين الزاوية (المربعات الثلاثة الكبيرة)
+    function drawEye(x, y, cell) {
+      const s = state.style;
+      const outer = 7 * cell, mid = 5 * cell, inner = 3 * cell;
+      const r = (size, round) => (s === "square" ? 0 : s === "dots" ? size / 2 : round);
+      ctx.beginPath();
+      roundRectPath(x, y, outer, outer, r(outer, cell * 2));
+      roundRectPath(x + cell, y + cell, mid, mid, r(mid, cell * 1.4));
+      ctx.fill("evenodd");
+      ctx.beginPath();
+      roundRectPath(x + 2 * cell, y + 2 * cell, inner, inner, r(inner, cell));
+      ctx.fill();
+    }
+
     function render() {
-      const text = textEl.value.trim();
-      if (!text) {
+      const text = $("text").value.trim();
+      $("sizeVal").textContent = $("size").value + " px";
+      const fail = (msg) => {
         canvas.hidden = true;
-        emptyEl.hidden = false;
-        emptyEl.textContent = "سيظهر الرمز هنا";
-        downloadBtn.disabled = true;
-        return;
-      }
+        $("empty").hidden = false;
+        $("empty").textContent = msg;
+        $("download").disabled = true;
+      };
+      if (!text) return fail("سيظهر الرمز هنا");
 
       let qr;
       try {
-        qr = qrcode(0, "M");
+        qr = qrcode(0, $("ec").value);
         qr.addData(text, "Byte");
         qr.make();
       } catch (e) {
-        canvas.hidden = true;
-        emptyEl.hidden = false;
-        emptyEl.textContent = "النص طويل جداً";
-        downloadBtn.disabled = true;
-        return;
+        return fail("النص طويل جداً");
       }
 
       const count = qr.getModuleCount();
       const margin = 4;
-      const cell = Math.floor(1024 / (count + margin * 2));
-      const size = cell * (count + margin * 2);
+      const total = count + margin * 2;
+      const size = parseInt($("size").value, 10);
+      const cell = size / total;
       canvas.width = canvas.height = size;
 
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = $("bg").value;
       ctx.fillRect(0, 0, size, size);
-      ctx.fillStyle = "#000000";
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, $("fg1").value);
+      grad.addColorStop(1, $("fg2").value);
+      ctx.fillStyle = grad;
+
+      const isEye = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= count - 7) || (r >= count - 7 && c < 7);
+
+      let logo = null;
+      if (state.logo) {
+        const n = Math.floor(count * 0.24) | 1;
+        const start = Math.floor((count - n) / 2);
+        logo = { start, end: start + n };
+      }
+      const inLogo = (r, c) => logo && r >= logo.start && r < logo.end && c >= logo.start && c < logo.end;
+
+      ctx.beginPath();
       for (let r = 0; r < count; r++) {
         for (let c = 0; c < count; c++) {
-          if (qr.isDark(r, c)) ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
+          if (!qr.isDark(r, c) || isEye(r, c) || inLogo(r, c)) continue;
+          const x = (c + margin) * cell, y = (r + margin) * cell;
+          if (state.style === "dots") {
+            ctx.moveTo(x + cell * 0.92, y + cell / 2);
+            ctx.arc(x + cell / 2, y + cell / 2, cell * 0.42, 0, Math.PI * 2);
+          } else if (state.style === "rounded") {
+            roundRectPath(x + cell * 0.04, y + cell * 0.04, cell * 0.92, cell * 0.92, cell * 0.32);
+          } else {
+            ctx.rect(x, y, cell + 0.5, cell + 0.5);
+          }
         }
+      }
+      ctx.fill();
+
+      drawEye(margin * cell, margin * cell, cell);
+      drawEye((count - 7 + margin) * cell, margin * cell, cell);
+      drawEye(margin * cell, (count - 7 + margin) * cell, cell);
+
+      if (logo) {
+        const pad = cell * 0.6;
+        const pos = (logo.start + margin) * cell + pad;
+        const box = (logo.end - logo.start) * cell - pad * 2;
+        ctx.fillStyle = $("bg").value;
+        ctx.beginPath();
+        roundRectPath(pos, pos, box, box, box * 0.22);
+        ctx.fill();
+        const img = state.logo;
+        const inner = box * 0.82;
+        const k = Math.min(inner / img.width, inner / img.height);
+        const w = img.width * k, h = img.height * k;
+        ctx.drawImage(img, pos + (box - w) / 2, pos + (box - h) / 2, w, h);
       }
 
       canvas.hidden = false;
-      emptyEl.hidden = true;
-      downloadBtn.disabled = false;
+      $("empty").hidden = true;
+      $("download").disabled = false;
+
+      const lowEc = state.logo && ["L", "M"].includes($("ec").value);
+      $("warn").hidden = !lowEc;
+      $("warn").textContent = "مع الشعار اختر مستوى تصحيح «عالٍ» أو «أعلى» ليبقى الرمز قابلاً للمسح.";
     }
 
-    downloadBtn.addEventListener("click", () => {
+    // الشعار
+    $("logoBtn").addEventListener("click", () => $("logoInput").click());
+    $("logoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        state.logo = img;
+        $("logoBtn").textContent = file.name;
+        $("logoClear").hidden = false;
+        if (["L", "M"].includes($("ec").value)) $("ec").value = "H";
+        render();
+      };
+      img.src = URL.createObjectURL(file);
+    });
+    $("logoClear").addEventListener("click", () => {
+      state.logo = null;
+      $("logoInput").value = "";
+      $("logoBtn").textContent = "اختر صورة";
+      $("logoClear").hidden = true;
+      render();
+    });
+
+    $("download").addEventListener("click", () => {
       const a = document.createElement("a");
       a.download = "qr-code.png";
       a.href = canvas.toDataURL("image/png");
       a.click();
     });
 
-    textEl.addEventListener("input", render);
+    document.querySelectorAll("#text, #fg1, #fg2, #bg, #ec, #size").forEach((el) =>
+      el.addEventListener("input", render)
+    );
     render();
   </script>
 </body>
