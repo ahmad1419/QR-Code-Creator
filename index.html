@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>مولّد رموز QR</title>
-  <meta name="description" content="أنشئ رموز QR أنيقة للروابط والنصوص والواي فاي والواتساب، مجاناً.">
   <meta name="theme-color" content="#0a0b10">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,862 +12,187 @@
   <style>
     :root {
       --bg: #0a0b10;
-      --surface: rgba(255, 255, 255, 0.04);
-      --surface-2: rgba(255, 255, 255, 0.07);
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.16);
+      --border: rgba(255, 255, 255, 0.1);
       --text: #f4f1e8;
       --muted: #9b9789;
-      --gold-1: #f6dd8c;
-      --gold-2: #d4a947;
-      --gold-3: #a8782a;
-      --gold-grad: linear-gradient(135deg, var(--gold-1), var(--gold-2) 55%, var(--gold-3));
-      --radius: 14px;
+      --gold: #d4a947;
+      --gold-grad: linear-gradient(135deg, #f6dd8c, #d4a947 55%, #a8782a);
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; }
     body {
+      margin: 0;
       min-height: 100vh;
       font-family: "Tajawal", system-ui, "Segoe UI", Tahoma, sans-serif;
-      background: var(--bg);
       color: var(--text);
-      overflow-x: hidden;
-    }
-    /* خلفية متوهجة */
-    .glow {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
       background:
-        radial-gradient(600px 400px at 85% -10%, rgba(212, 169, 71, 0.22), transparent 70%),
-        radial-gradient(700px 500px at 0% 110%, rgba(120, 90, 200, 0.16), transparent 70%),
-        radial-gradient(500px 300px at 50% 50%, rgba(212, 169, 71, 0.05), transparent 70%);
-    }
-    .grain {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      opacity: 0.035;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 32px; }
-
-    header { text-align: center; margin-bottom: 40px; animation: rise .7s ease both; }
-    .badge {
-      display: inline-flex;
+        radial-gradient(600px 400px at 85% -10%, rgba(212, 169, 71, 0.2), transparent 70%),
+        radial-gradient(600px 400px at 0% 110%, rgba(120, 90, 200, 0.14), transparent 70%),
+        var(--bg);
+      display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      font-size: 0.85rem;
-      color: var(--gold-1);
-      background: rgba(212, 169, 71, 0.08);
-      margin-bottom: 18px;
+      justify-content: center;
+      padding: 32px 20px;
     }
-    .badge::before {
-      content: "";
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--gold-2);
-      box-shadow: 0 0 10px var(--gold-2);
+    main {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      animation: rise .6s ease both;
     }
     h1 {
-      margin: 0 0 12px;
-      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      margin: 0 0 8px;
+      font-size: 2.4rem;
       font-weight: 800;
-      line-height: 1.15;
-      letter-spacing: -0.01em;
     }
-    h1 .gold {
+    h1 span {
       background: var(--gold-grad);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
-    header p { margin: 0; color: var(--muted); font-size: 1.1rem; }
+    p { margin: 0 0 28px; color: var(--muted); font-size: 1.05rem; }
 
-    .app {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 24px;
-      animation: rise .7s .1s ease both;
-    }
-    @media (max-width: 860px) { .app { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    }
-
-    /* تبويبات النوع */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      padding: 6px;
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 24px;
-    }
-    @media (max-width: 520px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
-    .tab {
-      font: inherit;
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--muted);
-      background: transparent;
-      border: 0;
-      border-radius: 11px;
-      padding: 10px 4px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      transition: color .2s, background .2s;
-    }
-    .tab svg { width: 20px; height: 20px; }
-    .tab:hover { color: var(--text); }
-    .tab.active {
-      color: #1a1408;
-      background: var(--gold-grad);
-      font-weight: 700;
-      box-shadow: 0 6px 20px -6px rgba(212, 169, 71, 0.6);
-    }
-
-    .fields { display: none; }
-    .fields.active { display: block; animation: fade .3s ease; }
-
-    .section-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--gold-2);
-      margin: 26px 0 4px;
-      padding-top: 22px;
-      border-top: 1px solid var(--border);
-    }
-
-    label { display: block; font-weight: 500; margin: 14px 0 7px; font-size: 0.95rem; }
-    input[type="text"], input[type="url"], input[type="tel"], input[type="email"], input[type="password"], textarea, select {
+    input {
       width: 100%;
       font: inherit;
+      font-size: 1.05rem;
       color: var(--text);
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
+      border-radius: 14px;
+      padding: 15px 18px;
       outline: none;
+      text-align: center;
       transition: border-color .2s, box-shadow .2s;
     }
-    input::placeholder, textarea::placeholder { color: #5f5c53; }
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--gold-2);
-      box-shadow: 0 0 0 4px rgba(212, 169, 71, 0.15);
-    }
-    textarea { min-height: 120px; resize: vertical; }
-    select option { background: #15161c; }
-    .ltr { direction: ltr; text-align: left; }
+    input::placeholder { color: #66625a; }
+    input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(212, 169, 71, 0.15); }
 
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-
-    /* أنماط الشكل */
-    .styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .style-btn {
-      font: inherit;
-      font-size: 0.9rem;
-      color: var(--muted);
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 6px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      transition: all .2s;
-    }
-    .style-btn svg { width: 30px; height: 30px; }
-    .style-btn:hover { color: var(--text); border-color: var(--border-strong); }
-    .style-btn.active { color: var(--gold-1); border-color: var(--gold-2); background: rgba(212, 169, 71, 0.08); }
-
-    /* الألوان */
-    .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
-    .swatch {
-      width: 38px; height: 38px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      padding: 0;
-      outline: 2px solid var(--border);
-      outline-offset: 2px;
-      transition: transform .15s, outline-color .2s;
-    }
-    .swatch:hover { transform: scale(1.08); }
-    .swatch.active { outline-color: var(--gold-1); }
-    .custom-colors { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 4px; }
-    .color-field {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 6px 10px;
-    }
-    .color-field input[type="color"] {
-      width: 32px; height: 32px;
-      border: 0; padding: 0;
-      background: none;
-      cursor: pointer;
-      border-radius: 8px;
-    }
-    .color-field span { font-size: 0.85rem; color: var(--muted); direction: ltr; }
-
-    input[type="range"] { width: 100%; accent-color: var(--gold-2); }
-
-    .file-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-      font: inherit;
-      color: var(--muted);
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius);
-      padding: 14px;
-      cursor: pointer;
-      transition: all .2s;
-    }
-    .file-btn:hover { color: var(--gold-1); border-color: var(--gold-2); }
-    .file-row { display: flex; gap: 10px; }
-    .file-row .file-btn { flex: 1; }
-    .icon-btn {
-      font: inherit;
-      color: var(--muted);
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0 16px;
-      cursor: pointer;
-    }
-    .icon-btn:hover { color: #ff8f8f; border-color: rgba(255, 120, 120, 0.4); }
-
-    /* المعاينة */
-    .preview-card {
-      position: sticky;
-      top: 24px;
-      align-self: start;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-    }
     .frame {
-      position: relative;
+      margin: 24px auto;
       width: 100%;
-      max-width: 360px;
+      max-width: 320px;
       aspect-ratio: 1;
-      border-radius: 26px;
+      border-radius: 24px;
       padding: 2px;
-      background: linear-gradient(135deg, rgba(246, 221, 140, 0.7), rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0.05) 60%, rgba(168, 120, 42, 0.7));
-      box-shadow: 0 30px 60px -20px rgba(212, 169, 71, 0.35);
+      background: linear-gradient(135deg, rgba(246, 221, 140, 0.7), rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.05) 55%, rgba(168, 120, 42, 0.7));
+      box-shadow: 0 30px 60px -20px rgba(212, 169, 71, 0.3);
     }
     .frame-inner {
       width: 100%;
       height: 100%;
-      border-radius: 24px;
+      border-radius: 22px;
       background: #111218;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      color: var(--muted);
+      padding: 20px;
     }
-    canvas {
-      width: 88%;
-      height: auto;
-      border-radius: 14px;
-      transition: opacity .2s;
-    }
-    .empty { color: var(--muted); text-align: center; padding: 24px; line-height: 1.7; }
-    .empty svg { width: 54px; height: 54px; color: var(--gold-2); opacity: .7; margin-bottom: 8px; }
+    canvas { width: 100%; height: auto; border-radius: 12px; }
 
-    .size-row { width: 100%; max-width: 360px; }
-    .size-row label { display: flex; justify-content: space-between; margin-top: 0; }
-    .size-row label span { color: var(--gold-1); direction: ltr; }
-
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 360px; }
-    .btn {
+    button {
+      width: 100%;
+      max-width: 320px;
       font: inherit;
       font-weight: 700;
-      font-size: 1rem;
-      border-radius: var(--radius);
-      padding: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform .15s, box-shadow .2s, opacity .2s;
-    }
-    .btn svg { width: 18px; height: 18px; }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: .4; cursor: not-allowed; }
-    .btn-primary {
-      grid-column: 1 / -1;
+      font-size: 1.05rem;
       color: #1a1408;
       background: var(--gold-grad);
       border: 0;
+      border-radius: 14px;
+      padding: 15px;
+      cursor: pointer;
       box-shadow: 0 10px 30px -10px rgba(212, 169, 71, 0.7);
+      transition: transform .15s, opacity .2s;
     }
-    .btn-primary:not(:disabled):hover { box-shadow: 0 14px 36px -10px rgba(212, 169, 71, 0.9); }
-    .btn-ghost {
-      color: var(--text);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-    .btn-ghost:not(:disabled):hover { border-color: var(--border-strong); }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
 
-    .hint { color: var(--muted); font-size: 0.85rem; text-align: center; max-width: 320px; line-height: 1.6; }
-    .warn { color: #f0b86e; }
-
-    footer { text-align: center; color: #5f5c53; font-size: 0.85rem; margin-top: 40px; }
-
-    .toast {
-      position: fixed;
-      bottom: 28px;
-      left: 50%;
-      transform: translate(-50%, 20px);
-      background: #1b1c23;
-      color: var(--text);
-      border: 1px solid var(--gold-2);
-      padding: 12px 22px;
-      border-radius: 999px;
-      font-weight: 500;
-      opacity: 0;
-      pointer-events: none;
-      transition: all .3s ease;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-    @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   </style>
 </head>
 <body>
-  <div class="glow"></div>
-  <div class="grain"></div>
+  <main>
+    <h1>مولّد رموز <span>QR</span></h1>
+    <p>اكتب رابطاً أو نصاً، ونزّل الرمز.</p>
 
-  <div class="wrap">
-    <header>
-      <div class="badge">مجاني · بدون تسجيل · يعمل في متصفحك</div>
-      <h1>صمّم رمز <span class="gold">QR</span> فاخر<br>في ثوانٍ</h1>
-      <p>روابط، نصوص، واي فاي، واتساب، وأكثر، بألوانك وشعارك.</p>
-    </header>
+    <input id="text" type="text" placeholder="https://example.com" autofocus>
 
-    <div class="app">
-      <section class="card">
-        <div class="tabs" role="tablist">
-          <button class="tab active" data-type="url" role="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
-            رابط
-          </button>
-          <button class="tab" data-type="text" role="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-            نص
-          </button>
-          <button class="tab" data-type="wifi" role="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg>
-            واي فاي
-          </button>
-          <button class="tab" data-type="whatsapp" role="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z"/></svg>
-            واتساب
-          </button>
-          <button class="tab" data-type="phone" role="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
-            هاتف
-          </button>
-          <button class="tab" data-type="email" role="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
-            بريد
-          </button>
-        </div>
-
-        <div class="fields active" data-type="url">
-          <label for="url">الرابط</label>
-          <input type="url" id="url" class="ltr" placeholder="https://example.com">
-        </div>
-
-        <div class="fields" data-type="text">
-          <label for="text">النص</label>
-          <textarea id="text" placeholder="اكتب أي نص هنا..."></textarea>
-        </div>
-
-        <div class="fields" data-type="wifi">
-          <label for="ssid">اسم الشبكة</label>
-          <input type="text" id="ssid" placeholder="MyHomeWiFi">
-          <div class="row">
-            <div>
-              <label for="wifiPass">كلمة المرور</label>
-              <input type="text" id="wifiPass" class="ltr" placeholder="••••••••">
-            </div>
-            <div>
-              <label for="wifiEnc">نوع الحماية</label>
-              <select id="wifiEnc">
-                <option value="WPA">WPA / WPA2 / WPA3</option>
-                <option value="WEP">WEP</option>
-                <option value="nopass">بدون كلمة مرور</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="fields" data-type="whatsapp">
-          <label for="waNum">رقم الواتساب (مع رمز الدولة)</label>
-          <input type="tel" id="waNum" class="ltr" placeholder="9665XXXXXXXX">
-          <label for="waMsg">رسالة جاهزة (اختياري)</label>
-          <textarea id="waMsg" placeholder="السلام عليكم، أبغى أستفسر عن..."></textarea>
-        </div>
-
-        <div class="fields" data-type="phone">
-          <label for="phone">رقم الهاتف</label>
-          <input type="tel" id="phone" class="ltr" placeholder="+9665XXXXXXXX">
-        </div>
-
-        <div class="fields" data-type="email">
-          <label for="email">البريد الإلكتروني</label>
-          <input type="email" id="email" class="ltr" placeholder="name@example.com">
-          <label for="emailSubject">الموضوع (اختياري)</label>
-          <input type="text" id="emailSubject">
-        </div>
-
-        <div class="section-title">الشكل</div>
-        <div class="styles">
-          <button class="style-btn active" data-style="rounded">
-            <svg viewBox="0 0 30 30" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="4"/><rect x="16" y="2" width="12" height="12" rx="4"/><rect x="2" y="16" width="12" height="12" rx="4"/></svg>
-            ناعم
-          </button>
-          <button class="style-btn" data-style="dots">
-            <svg viewBox="0 0 30 30" fill="currentColor"><circle cx="8" cy="8" r="6"/><circle cx="22" cy="8" r="6"/><circle cx="8" cy="22" r="6"/></svg>
-            نقاط
-          </button>
-          <button class="style-btn" data-style="square">
-            <svg viewBox="0 0 30 30" fill="currentColor"><rect x="2" y="2" width="12" height="12"/><rect x="16" y="2" width="12" height="12"/><rect x="2" y="16" width="12" height="12"/></svg>
-            كلاسيكي
-          </button>
-        </div>
-
-        <div class="section-title">الألوان</div>
-        <div class="swatches" id="swatches"></div>
-        <div class="custom-colors">
-          <div>
-            <label>لون الرمز</label>
-            <div class="color-field"><input type="color" id="fg1" value="#0a0b10"><input type="color" id="fg2" value="#0a0b10"><span id="fgLabel">#0a0b10</span></div>
-          </div>
-          <div>
-            <label>لون الخلفية</label>
-            <div class="color-field"><input type="color" id="bg" value="#ffffff"><span id="bgLabel">#ffffff</span></div>
-          </div>
-        </div>
-
-        <div class="section-title">الشعار</div>
-        <div class="file-row">
-          <button class="file-btn" id="logoBtn" type="button">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
-            <span id="logoLabel">أضف شعاراً في المنتصف</span>
-          </button>
-          <button class="icon-btn" id="logoClear" type="button" hidden title="إزالة الشعار">✕</button>
-        </div>
-        <input type="file" id="logoInput" accept="image/*" hidden>
-
-        <label for="ec">مستوى تصحيح الأخطاء</label>
-        <select id="ec">
-          <option value="L">منخفض (7%)</option>
-          <option value="M" selected>متوسط (15%)</option>
-          <option value="Q">عالٍ (25%)</option>
-          <option value="H">أعلى (30%)، مناسب مع الشعار</option>
-        </select>
-      </section>
-
-      <section class="preview-card">
-        <div class="frame">
-          <div class="frame-inner">
-            <canvas id="canvas" hidden></canvas>
-            <div id="empty" class="empty">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></svg>
-              <div id="emptyText">ابدأ بالكتابة وسيظهر رمزك هنا</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="size-row">
-          <label for="size">دقة الصورة <span id="sizeVal">1024 px</span></label>
-          <input type="range" id="size" min="256" max="2048" step="128" value="1024">
-        </div>
-
-        <div class="actions">
-          <button class="btn btn-primary" id="download" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            تنزيل PNG
-          </button>
-          <button class="btn btn-ghost" id="copy" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-            نسخ الصورة
-          </button>
-          <button class="btn btn-ghost" id="share" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-            مشاركة
-          </button>
-        </div>
-        <div class="hint" id="hint">احرص على تباين واضح بين لون الرمز والخلفية ليسهل مسحه.</div>
-      </section>
+    <div class="frame">
+      <div class="frame-inner">
+        <canvas id="canvas" hidden></canvas>
+        <span id="empty">سيظهر الرمز هنا</span>
+      </div>
     </div>
 
-    <footer>صُنع بعناية · كل شيء يتم داخل متصفحك ولا تُرسل بياناتك لأي خادم</footer>
-  </div>
-
-  <div class="toast" id="toast"></div>
+    <button id="download" disabled>تنزيل الصورة</button>
+  </main>
 
   <script>
-    const $ = (id) => document.getElementById(id);
-    const canvas = $("canvas");
-    const ctx = canvas.getContext("2d");
-
-    const state = {
-      type: "url",
-      style: "rounded",
-      logo: null,
-    };
-
-    const PRESETS = [
-      { name: "ليلي", fg1: "#0a0b10", fg2: "#0a0b10", bg: "#ffffff" },
-      { name: "ذهبي", fg1: "#7a5212", fg2: "#b8862e", bg: "#fffaf0" },
-      { name: "ملكي", fg1: "#3b1d8f", fg2: "#b14fd6", bg: "#ffffff" },
-      { name: "زمردي", fg1: "#0b5d4b", fg2: "#1fae86", bg: "#ffffff" },
-      { name: "محيط", fg1: "#0b3d91", fg2: "#18a0d8", bg: "#ffffff" },
-      { name: "غروب", fg1: "#c2185b", fg2: "#f57c00", bg: "#fffaf3" },
-      { name: "عنابي", fg1: "#5a0f1e", fg2: "#9e2a3f", bg: "#fbf6ef" },
-    ];
+    const textEl = document.getElementById("text");
+    const canvas = document.getElementById("canvas");
+    const emptyEl = document.getElementById("empty");
+    const downloadBtn = document.getElementById("download");
 
     if (typeof qrcode === "undefined") {
-      $("emptyText").textContent = "تعذّر تحميل مكتبة QR. تأكد من اتصالك بالإنترنت ثم أعد تحميل الصفحة.";
+      emptyEl.textContent = "تعذّر التحميل. تأكد من اتصالك بالإنترنت ثم حدّث الصفحة.";
       throw new Error("qrcode-generator failed to load");
     }
-    // ترميز UTF-8 لدعم العربية
-    qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
-
-    // ---------- الألوان الجاهزة ----------
-    const swatchWrap = $("swatches");
-    PRESETS.forEach((p, i) => {
-      const b = document.createElement("button");
-      b.className = "swatch" + (i === 0 ? " active" : "");
-      b.title = p.name;
-      b.style.background = `linear-gradient(135deg, ${p.fg1}, ${p.fg2} 50%, ${p.bg} 50%)`;
-      b.addEventListener("click", () => {
-        $("fg1").value = p.fg1;
-        $("fg2").value = p.fg2;
-        $("bg").value = p.bg;
-        document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
-        b.classList.add("active");
-        render();
-      });
-      swatchWrap.appendChild(b);
-    });
-    ["fg1", "fg2", "bg"].forEach((id) =>
-      $(id).addEventListener("input", () => {
-        document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
-      })
-    );
-
-    // ---------- التبويبات ----------
-    document.querySelectorAll(".tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        state.type = tab.dataset.type;
-        document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
-        document.querySelectorAll(".fields").forEach((f) => f.classList.toggle("active", f.dataset.type === state.type));
-        render();
-      });
-    });
-
-    document.querySelectorAll(".style-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.style = btn.dataset.style;
-        document.querySelectorAll(".style-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        render();
-      });
-    });
-
-    // ---------- بناء محتوى الرمز ----------
-    const wifiEscape = (s) => s.replace(/([\\;,:"])/g, "\\$1");
-
-    function buildData() {
-      const v = (id) => $(id).value.trim();
-      switch (state.type) {
-        case "url": {
-          const u = v("url");
-          if (!u) return "";
-          return /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : "https://" + u;
-        }
-        case "text":
-          return $("text").value.trim();
-        case "wifi": {
-          const ssid = v("ssid");
-          if (!ssid) return "";
-          const enc = $("wifiEnc").value;
-          const pass = enc === "nopass" ? "" : $("wifiPass").value;
-          return `WIFI:T:${enc};S:${wifiEscape(ssid)};P:${wifiEscape(pass)};;`;
-        }
-        case "whatsapp": {
-          const num = v("waNum").replace(/\D/g, "");
-          if (!num) return "";
-          const msg = v("waMsg");
-          return `https://wa.me/${num}` + (msg ? `?text=${encodeURIComponent(msg)}` : "");
-        }
-        case "phone": {
-          const p = v("phone").replace(/[^\d+]/g, "");
-          return p ? `tel:${p}` : "";
-        }
-        case "email": {
-          const e = v("email");
-          if (!e) return "";
-          const s = v("emailSubject");
-          return `mailto:${e}` + (s ? `?subject=${encodeURIComponent(s)}` : "");
-        }
-      }
-      return "";
-    }
-
-    // ---------- الرسم ----------
-    function roundRectPath(c, x, y, w, h, r) {
-      r = Math.min(r, w / 2, h / 2);
-      c.moveTo(x + r, y);
-      c.arcTo(x + w, y, x + w, y + h, r);
-      c.arcTo(x + w, y + h, x, y + h, r);
-      c.arcTo(x, y + h, x, y, r);
-      c.arcTo(x, y, x + w, y, r);
-      c.closePath();
-    }
-
-    function drawEye(x, y, cell, style) {
-      const outer = 7 * cell, mid = 5 * cell, inner = 3 * cell;
-      const rOuter = style === "square" ? 0 : style === "dots" ? outer * 0.5 : cell * 2;
-      const rMid = style === "square" ? 0 : style === "dots" ? mid * 0.5 : cell * 1.4;
-      const rInner = style === "square" ? 0 : style === "dots" ? inner * 0.5 : cell * 1;
-
-      ctx.beginPath();
-      roundRectPath(ctx, x, y, outer, outer, rOuter);
-      roundRectPath(ctx, x + cell, y + cell, mid, mid, rMid);
-      ctx.fill("evenodd");
-
-      ctx.beginPath();
-      roundRectPath(ctx, x + 2 * cell, y + 2 * cell, inner, inner, rInner);
-      ctx.fill();
-    }
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"]; // دعم العربية
 
     function render() {
-      const data = buildData();
-      const size = parseInt($("size").value, 10);
-      $("sizeVal").textContent = size + " px";
-      $("fgLabel").textContent = $("fg1").value === $("fg2").value ? $("fg1").value : "تدرّج";
-      $("bgLabel").textContent = $("bg").value;
-
-      const enable = (on) => ["download", "copy", "share"].forEach((id) => ($(id).disabled = !on));
-
-      if (!data) {
+      const text = textEl.value.trim();
+      if (!text) {
         canvas.hidden = true;
-        $("empty").hidden = false;
-        $("emptyText").textContent = "ابدأ بالكتابة وسيظهر رمزك هنا";
-        enable(false);
+        emptyEl.hidden = false;
+        emptyEl.textContent = "سيظهر الرمز هنا";
+        downloadBtn.disabled = true;
         return;
       }
 
       let qr;
       try {
-        qr = qrcode(0, $("ec").value);
-        qr.addData(data, "Byte");
+        qr = qrcode(0, "M");
+        qr.addData(text, "Byte");
         qr.make();
       } catch (e) {
         canvas.hidden = true;
-        $("empty").hidden = false;
-        $("emptyText").textContent = "النص طويل جداً. قلّل طوله أو خفّض مستوى تصحيح الأخطاء.";
-        enable(false);
+        emptyEl.hidden = false;
+        emptyEl.textContent = "النص طويل جداً";
+        downloadBtn.disabled = true;
         return;
       }
 
       const count = qr.getModuleCount();
       const margin = 4;
-      const total = count + margin * 2;
-      const cell = size / total;
+      const cell = Math.floor(1024 / (count + margin * 2));
+      const size = cell * (count + margin * 2);
+      canvas.width = canvas.height = size;
 
-      canvas.width = size;
-      canvas.height = size;
-
-      // الخلفية
-      ctx.fillStyle = $("bg").value;
-      ctx.beginPath();
-      roundRectPath(ctx, 0, 0, size, size, size * 0.04);
-      ctx.fill();
-
-      // لون الرمز (تدرّج قطري)
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, $("fg1").value);
-      grad.addColorStop(1, $("fg2").value);
-      ctx.fillStyle = grad;
-
-      const isEye = (r, c) =>
-        (r < 7 && c < 7) || (r < 7 && c >= count - 7) || (r >= count - 7 && c < 7);
-
-      // منطقة الشعار تُترك فارغة
-      let logoBox = null;
-      if (state.logo) {
-        const modules = Math.floor(count * 0.24) | 1;
-        const start = Math.floor((count - modules) / 2);
-        logoBox = { start, end: start + modules };
-      }
-      const inLogo = (r, c) =>
-        logoBox && r >= logoBox.start && r < logoBox.end && c >= logoBox.start && c < logoBox.end;
-
-      ctx.beginPath();
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = "#000000";
       for (let r = 0; r < count; r++) {
         for (let c = 0; c < count; c++) {
-          if (!qr.isDark(r, c) || isEye(r, c) || inLogo(r, c)) continue;
-          const x = (c + margin) * cell;
-          const y = (r + margin) * cell;
-          if (state.style === "dots") {
-            ctx.moveTo(x + cell * 0.92, y + cell / 2);
-            ctx.arc(x + cell / 2, y + cell / 2, cell * 0.42, 0, Math.PI * 2);
-          } else if (state.style === "rounded") {
-            roundRectPath(ctx, x + cell * 0.04, y + cell * 0.04, cell * 0.92, cell * 0.92, cell * 0.32);
-          } else {
-            ctx.rect(x, y, cell + 0.5, cell + 0.5);
-          }
+          if (qr.isDark(r, c)) ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
         }
-      }
-      ctx.fill();
-
-      drawEye(margin * cell, margin * cell, cell, state.style);
-      drawEye((count - 7 + margin) * cell, margin * cell, cell, state.style);
-      drawEye(margin * cell, (count - 7 + margin) * cell, cell, state.style);
-
-      if (state.logo && logoBox) {
-        const pad = cell * 0.6;
-        const bx = (logoBox.start + margin) * cell + pad;
-        const box = (logoBox.end - logoBox.start) * cell - pad * 2;
-        ctx.fillStyle = $("bg").value;
-        ctx.beginPath();
-        roundRectPath(ctx, bx, bx, box, box, box * 0.22);
-        ctx.fill();
-        const img = state.logo;
-        const inner = box * 0.82;
-        const scale = Math.min(inner / img.width, inner / img.height);
-        const w = img.width * scale, h = img.height * scale;
-        ctx.save();
-        ctx.beginPath();
-        roundRectPath(ctx, bx + (box - inner) / 2, bx + (box - inner) / 2, inner, inner, inner * 0.18);
-        ctx.clip();
-        ctx.drawImage(img, bx + (box - w) / 2, bx + (box - h) / 2, w, h);
-        ctx.restore();
       }
 
       canvas.hidden = false;
-      $("empty").hidden = true;
-      enable(true);
-
-      const lowEc = state.logo && ($("ec").value === "L" || $("ec").value === "M");
-      $("hint").className = "hint" + (lowEc ? " warn" : "");
-      $("hint").textContent = lowEc
-        ? "مع الشعار يُفضّل اختيار مستوى تصحيح «عالٍ» أو «أعلى» ليبقى الرمز قابلاً للمسح."
-        : "احرص على تباين واضح بين لون الرمز والخلفية ليسهل مسحه.";
+      emptyEl.hidden = true;
+      downloadBtn.disabled = false;
     }
 
-    // ---------- الشعار ----------
-    $("logoBtn").addEventListener("click", () => $("logoInput").click());
-    $("logoInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          state.logo = img;
-          $("logoLabel").textContent = file.name;
-          $("logoClear").hidden = false;
-          if ($("ec").value === "L" || $("ec").value === "M") $("ec").value = "H";
-          render();
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-    $("logoClear").addEventListener("click", () => {
-      state.logo = null;
-      $("logoInput").value = "";
-      $("logoLabel").textContent = "أضف شعاراً في المنتصف";
-      $("logoClear").hidden = true;
-      render();
-    });
-
-    // ---------- التنزيل والنسخ والمشاركة ----------
-    function toast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => t.classList.remove("show"), 2200);
-    }
-    const toBlob = () => new Promise((res) => canvas.toBlob(res, "image/png"));
-
-    $("download").addEventListener("click", () => {
+    downloadBtn.addEventListener("click", () => {
       const a = document.createElement("a");
       a.download = "qr-code.png";
       a.href = canvas.toDataURL("image/png");
       a.click();
-      toast("تم تنزيل الصورة ✓");
     });
 
-    $("copy").addEventListener("click", async () => {
-      try {
-        const blob = await toBlob();
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-        toast("تم نسخ الصورة ✓");
-      } catch {
-        toast("المتصفح لا يدعم نسخ الصور، استخدم التنزيل");
-      }
-    });
-
-    $("share").addEventListener("click", async () => {
-      try {
-        const blob = await toBlob();
-        const file = new File([blob], "qr-code.png", { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: "رمز QR" });
-        } else {
-          toast("المشاركة غير مدعومة هنا، استخدم التنزيل");
-        }
-      } catch (e) {
-        if (e.name !== "AbortError") toast("تعذّرت المشاركة");
-      }
-    });
-
-    // ---------- الربط ----------
-    document.querySelectorAll("input:not([type=file]), textarea, select").forEach((el) =>
-      el.addEventListener("input", render)
-    );
+    textEl.addEventListener("input", render);
     render();
   </script>
 </body>
